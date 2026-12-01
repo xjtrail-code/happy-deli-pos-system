@@ -42,7 +42,7 @@ def _recommended_quantity(stock, offer):
     return max(
         stock.reorderQuantity,
         stock.reorderThreshold + 1 - stock.quantityOnHand,
-        offer.minimumOrderQuantity,
+        offer.minimumOrderQuantity if offer else 1,
     )
 
 
@@ -155,36 +155,7 @@ def receipt(transaction_id):
 def reorder_recommendation():
     if request.method == 'POST':
         action = request.form.get('action')
-        if action == 'generate':
-            stocks = db.session.scalars(
-                db.select(Inventory)
-                .join(Product)
-                .where(Product.isActive.is_(True), Inventory.quantityOnHand <= Inventory.reorderThreshold)
-            ).all()
-            created = 0
-            missing = 0
-            for stock in stocks:
-                if _active_recommendation(stock.productId):
-                    continue
-                offer = _preferred_offer(stock.productId)
-                if not offer:
-                    missing += 1
-                    continue
-                db.session.add(
-                    ReorderRecommendation(
-                        productId=stock.productId,
-                        supplierId=offer.supplierId,
-                        recommendedQuantity=_recommended_quantity(stock, offer),
-                        recommendedOrderDate=datetime.now(),
-                        estimatedUnitCost=offer.unitCost,
-                        status='pending',
-                    )
-                )
-                created += 1
-            db.session.commit()
-            flash(f'Created {created} recommendations. {missing} low-stock products need a linked supplier.', 'success')
-
-        elif action == 'generate_one':
+        if action == 'generate_one':
             stock = db.session.scalar(
                 db.select(Inventory)
                 .join(Product)
@@ -196,22 +167,31 @@ def reorder_recommendation():
             offer = _preferred_offer(stock.productId)
             if existing:
                 flash('This product already has an active recommendation.', 'warning')
-            elif not offer:
-                flash('Link this product to a supplier before creating a recommendation.', 'warning')
+            elif stock.quantityOnHand > stock.reorderThreshold:
+                flash('This product is above its reorder threshold.', 'warning')
             else:
                 db.session.add(
                     ReorderRecommendation(
                         productId=stock.productId,
-                        supplierId=offer.supplierId,
+                        supplierId=offer.supplierId if offer else None,
                         recommendedQuantity=_recommended_quantity(stock, offer),
                         recommendedOrderDate=datetime.now(),
-                        estimatedUnitCost=offer.unitCost,
+                        estimatedUnitCost=offer.unitCost if offer else None,
                         status='pending',
                     )
                 )
                 db.session.commit()
                 flash('Recommendation created.', 'success')
 
+        elif action == 'remove':
+            recommendation = db.get_or_404(ReorderRecommendation, request.form.get('recommendation_id', type=int))
+            db.session.delete(recommendation)
+            db.session.commit()
+            flash('Recommendation removed.', 'success')
+        elif action == 'remove_all':
+            db.session.execute(db.delete(ReorderRecommendation))
+            db.session.commit()
+            flash('All recommendations removed.', 'success')
         elif action in ('approve', 'order', 'complete', 'cancel'):
             recommendation = db.get_or_404(ReorderRecommendation, request.form.get('recommendation_id', type=int))
             transitions = {
@@ -222,6 +202,16 @@ def reorder_recommendation():
             if action == 'cancel' and recommendation.status in ('pending', 'approved'):
                 recommendation.status = 'cancelled'
             elif action in transitions and recommendation.status == transitions[action][0]:
+                if action == 'order' and recommendation.supplierId is None:
+                    offer = _preferred_offer(recommendation.productId)
+                    if not offer:
+                        flash('Link this product to a supplier before marking it ordered.', 'warning')
+                        return redirect(url_for('purchasing.reorder_recommendation'))
+                    recommendation.supplierId = offer.supplierId
+                    recommendation.estimatedUnitCost = offer.unitCost
+                    recommendation.recommendedQuantity = max(
+                        recommendation.recommendedQuantity, offer.minimumOrderQuantity,
+                    )
                 recommendation.status = transitions[action][1]
             else:
                 abort(400, description='This recommendation cannot make that status change.')
@@ -242,4 +232,26 @@ def reorder_recommendation():
         if request.args.get('product_id')
         else None
     )
-    return render_template('reorder_recommendations.html', recommendations=recommendations, product=product)
+    if product and (not product.isActive or not product.inventory
+                    or product.inventory.quantityOnHand > product.inventory.reorderThreshold):
+        product = None
+    offer = _preferred_offer(product.id) if product else None
+    eligible_products = db.session.scalars(
+        db.select(Product)
+        .join(Inventory)
+        .where(
+            Product.isActive.is_(True),
+            Inventory.quantityOnHand <= Inventory.reorderThreshold,
+            ~Product.reorderRecommendations.any(
+                ReorderRecommendation.status.in_(['pending', 'approved', 'ordered'])
+            ),
+        )
+        .order_by(Product.productName, Product.id)
+    ).all()
+    return render_template(
+        'reorder_recommendations.html',
+        recommendations=recommendations,
+        product=product,
+        supplier=offer.supplier if offer else None,
+        eligible_products=eligible_products,
+    )

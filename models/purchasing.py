@@ -100,10 +100,10 @@ class ReorderRecommendation(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     productId = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False, index=True)
-    supplierId = db.Column(db.Integer, db.ForeignKey('suppliers.supplierID'), nullable=False, index=True)
+    supplierId = db.Column(db.Integer, db.ForeignKey('suppliers.supplierID'), nullable=True, index=True)
     recommendedQuantity = db.Column(db.Integer, nullable=False)
     recommendedOrderDate = db.Column(db.DateTime, nullable=False, index=True)
-    estimatedUnitCost = db.Column(db.Numeric(10, 2), nullable=False)
+    estimatedUnitCost = db.Column(db.Numeric(10, 2), nullable=True)
     status = db.Column(
         db.Enum('pending', 'approved', 'ordered', 'completed', 'cancelled', name='reorder_status'),
         nullable=False,

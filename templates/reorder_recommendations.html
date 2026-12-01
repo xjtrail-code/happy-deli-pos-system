@@ -12,19 +12,46 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="product_id" value="{{ product.id }}">
     <input type="hidden" name="action" value="generate_one">
-    <span>Create a reorder recommendation for <strong>{{ product.productName }}</strong>?</span>
+    <span>Create a reorder recommendation for <strong>{{ product.productName }}</strong>{% if supplier %} from <strong>{{ supplier.supplierName }}</strong>{% endif %}?</span>
     <button class="btn btn-primary" type="submit">Create recommendation</button>
   </form>
   {% endif %}
 
-  <form method="post" class="mb-4"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" name="action" value="generate">Generate recommendations</button></form>
+  <details class="mb-4">
+    <summary class="btn btn-primary">Generate recommendations</summary>
+    {% if eligible_products %}
+    <form method="post" class="mt-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="generate_one">
+      <label class="form-label" for="reorder-product">Low-stock product</label>
+      <div class="d-flex flex-wrap gap-2 align-items-start">
+        <select class="form-select w-auto mw-100" id="reorder-product" name="product_id" required>
+          <option value="">Select a product</option>
+          {% for eligible_product in eligible_products %}
+          <option value="{{ eligible_product.id }}">{{ eligible_product.productName }} ({{ eligible_product.inventory.quantityOnHand }} in stock)</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-primary" type="submit">Create recommendation</button>
+      </div>
+    </form>
+    {% else %}
+    <p class="mt-3 mb-0">No low-stock products are eligible for a new recommendation.</p>
+    {% endif %}
+  </details>
   <p class="small text-muted">These actions record status only. Contact the supplier to place the order, receive delivered stock through Inventory, then mark the recommendation complete. Active recommendations prevent duplicate suggestions.</p>
+  {% if recommendations %}
+  <form method="post" class="mb-3" onsubmit="return confirm('Permanently remove all recommendations, including active ones?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-danger" name="action" value="remove_all">Remove all</button>
+  </form>
+  {% endif %}
   <div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>Product</th><th>Supplier</th><th>Order date</th><th>Quantity</th><th>Estimated total</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-  {% for r in recommendations %}<tr><td>{{ r.product.productName }}</td><td>{{ r.supplier.supplierName }}</td><td>{{ r.recommendedOrderDate.strftime('%Y-%m-%d') }}</td><td>{{ r.recommendedQuantity }}</td><td>${{ '%.2f'|format(r.estimatedUnitCost * r.recommendedQuantity) }}</td><td>{{ r.status|title }}</td><td>
+  {% for r in recommendations %}<tr><td>{{ r.product.productName }}</td><td>{{ r.supplier.supplierName if r.supplier else 'No supplier linked to this product.' }}</td><td>{{ r.recommendedOrderDate.strftime('%Y-%m-%d') }}</td><td>{{ r.recommendedQuantity }}</td><td>{% if r.estimatedUnitCost is not none %}${{ '%.2f'|format(r.estimatedUnitCost * r.recommendedQuantity) }}{% else %}Unavailable{% endif %}</td><td>{{ r.status|title }}</td><td>
     <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="recommendation_id" value="{{ r.id }}">
     {% if r.status == 'pending' %}<button class="btn btn-sm btn-primary" name="action" value="approve">Approve</button>{% elif r.status == 'approved' %}<button class="btn btn-sm btn-primary" name="action" value="order">Mark ordered</button>{% endif %}
     {% if r.status == 'ordered' %}<button class="btn btn-sm btn-primary" name="action" value="complete">Mark complete</button>{% endif %}
     {% if r.status in ['pending', 'approved'] %}<button class="btn btn-sm btn-outline-danger" name="action" value="cancel">Cancel</button>{% endif %}
+    <button class="btn btn-sm btn-outline-danger" name="action" value="remove">Remove</button>
     </form>
   </td></tr>{% else %}<tr><td colspan="7">No recommendations yet. Generate suggestions from current inventory.</td></tr>{% endfor %}
   </tbody></table></div>
