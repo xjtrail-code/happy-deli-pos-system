@@ -19,7 +19,7 @@ class PasswordResetTests(test_auth.AuthenticationTests):
             password=password_fingerprint(user), email=user.email))
 
     def test_email_delivery_and_unknown_accounts(self):
-        with patch('app.smtplib.SMTP') as smtp:
+        with patch('security.smtplib.SMTP') as smtp:
             response = self.client.post('/forgot-password', data={
                 'email': ' CASHIER@example.com ', 'csrf_token': self.token()}, follow_redirects=True)
             self.assertIn(b'If an active account matches', response.data)
@@ -75,7 +75,7 @@ class PasswordResetTests(test_auth.AuthenticationTests):
         self.assertEqual(self.client.post('/forgot-password', data={
             'email': 'cashier@example.com', 'csrf_token': self.token()}).status_code, 503)
         app.config['SMTP_HOST'] = 'smtp.example.com'
-        with patch('app.smtplib.SMTP', side_effect=OSError('unavailable')):
+        with patch('security.smtplib.SMTP', side_effect=OSError('unavailable')):
             response = self.client.post('/forgot-password', data={
                 'email': 'cashier@example.com', 'csrf_token': self.token()}, follow_redirects=True)
             self.assertIn(b'If an active account matches', response.data)

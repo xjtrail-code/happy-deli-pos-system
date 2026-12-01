@@ -68,7 +68,7 @@
                 </div>
             {% endif %}
 
-            <form method="POST" action="{{ url_for('home') }}">
+            <form method="POST" action="{{ url_for('auth.home') }}">
 
                 <input
                     type="hidden"
@@ -130,7 +130,7 @@
 
                 </div>
                 <div>    
-                    <a href="{{ url_for('forgot_password') }}" style="color: var(--primary); font-weight: 700;">Forgot Password?</a>
+                    <a href="{{ url_for('auth.forgot_password') }}" style="color: var(--primary); font-weight: 700;">Forgot Password?</a>
                 </div>
                 <!-- Login button -->
                 <button type="submit" class="btn login-button">
@@ -149,27 +149,7 @@
 
     </main>
 
-    <script>
-        const password = document.getElementById("password");
-        const toggle = document.getElementById("togglePassword");
-
-        toggle.addEventListener("click", function () {
-            const isHidden = password.type === "password";
-
-            password.type = isHidden ? "text" : "password";
-
-            this.innerHTML = isHidden
-                ? '<i class="bi bi-eye-slash-fill"></i>'
-                : '<i class="bi bi-eye-fill"></i>';
-
-            this.setAttribute(
-                "aria-label",
-                isHidden ? "Hide password" : "Show password"
-            );
-
-            this.setAttribute("aria-pressed", String(isHidden));
-        });
-    </script>
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
 
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">

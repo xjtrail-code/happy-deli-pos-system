@@ -1,9 +1,9 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block title %}Supplier Receipts | Happy Deli Junco{% endblock %}
 {% block content %}
 <div class="container-fluid py-4">
 <h1>Receipts</h1>
-<nav class="nav nav-pills mb-4" aria-label="Receipt types"><a class="nav-link" href="{{ url_for('receipts') }}">Customer sales</a><a class="nav-link active" href="{{ url_for('purchase_receipts') }}">Supplier purchases</a></nav>
+<nav class="nav nav-pills mb-4" aria-label="Receipt types"><a class="nav-link" href="{{ url_for('purchasing.receipts') }}">Customer sales</a><a class="nav-link active" href="{{ url_for('purchasing.purchase_receipts') }}">Supplier purchases</a></nav>
 {% for category, message in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ category }}" role="status">{{ message }}</div>{% endfor %}
 {% if g.user.has_permission('purchase_receipts') %}
 <section class="card p-4 mb-4"><h2 class="h4">Record supplier receipt</h2><p>Saving records this purchase and adds the quantities to inventory. Enter each supplier reference once. Totals cover item costs before any supplier tax or fees.</p>
@@ -21,16 +21,7 @@
 {% endif %}
 <h2 class="h4">Recorded purchases</h2>
 {% for r in page.items %}<details class="card mb-3"><summary class="card-header">{{ r.supplier.supplierName }} · {{ r.reference }} · {{ r.received_at.strftime('%Y-%m-%d %H:%M') }} · ${{ '%.2f'|format(r.total) }}</summary><div class="card-body"><p>Received by {{ r.user.username }}</p><div class="table-responsive"><table class="table"><thead><tr><th>Product</th><th>Quantity</th><th>Unit cost</th><th>Total</th></tr></thead><tbody>{% for item in r.items %}<tr><td>{{ item.product.productName }}</td><td>{{ item.quantity }}</td><td>${{ '%.2f'|format(item.unit_cost) }}</td><td>${{ '%.2f'|format(item.quantity * item.unit_cost) }}</td></tr>{% endfor %}</tbody></table></div></div></details>{% else %}<p>No supplier receipts recorded yet.</p>{% endfor %}
-<nav aria-label="Supplier receipt pages">{% if page.has_prev %}<a href="{{ url_for('purchase_receipts', page=page.prev_num) }}">Previous</a>{% endif %} Page {{ page.page }} of {{ page.pages or 1 }} {% if page.has_next %}<a href="{{ url_for('purchase_receipts', page=page.next_num) }}">Next</a>{% endif %}</nav>
+<nav aria-label="Supplier receipt pages">{% if page.has_prev %}<a href="{{ url_for('purchasing.purchase_receipts', page=page.prev_num) }}">Previous</a>{% endif %} Page {{ page.page }} of {{ page.pages or 1 }} {% if page.has_next %}<a href="{{ url_for('purchasing.purchase_receipts', page=page.next_num) }}">Next</a>{% endif %}</nav>
 </div>
 {% endblock %}
-{% block scripts %}<script>
-const addLine = document.getElementById('add-line');
-if (addLine) addLine.addEventListener('click', () => {
-  const lines = document.getElementById('receipt-lines');
-  if (lines.children.length >= 100) return;
-  const row = lines.firstElementChild.cloneNode(true);
-  row.querySelectorAll('input').forEach(input => input.value = '');
-  lines.appendChild(row);
-});
-</script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/purchase_receipts.js') }}"></script>{% endblock %}

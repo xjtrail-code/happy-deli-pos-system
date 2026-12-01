@@ -1,0 +1,91 @@
+/* =========================================
+   SUPPLIER MANAGEMENT PAGE
+   ========================================= */
+.supplier-page { color: #123e6b; }
+
+.supplier-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.supplier-heading h1 {
+    font-size: 30px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.supplier-card {
+    background: white;
+    border: 1px solid #d3e4fb;
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+}
+
+.supplier-card .number {
+    font-size: 28px;
+    font-weight: 750;
+    color: #123e6b;
+}
+
+.supplier-table-card {
+    background: white;
+    border: 1px solid #d3e4fb;
+    border-radius: 12px;
+    overflow: visible;
+}
+
+.supplier-table th {
+    background: #f4f8fd;
+    color: #123e6b;
+    padding: 16px;
+    white-space: nowrap;
+}
+
+.supplier-table td {
+    padding: 15px;
+    vertical-align: middle;
+}
+
+.supplier-search {
+    min-height: 48px;
+    border-color: #cbdff8;
+}
+
+.supplier-page .btn {
+    min-height: 44px;
+}
+
+.supplier-modal .form-control,
+.supplier-modal .form-select {
+    min-height: 46px;
+    border-color: #cbdff8;
+}
+
+/* Compact pencil + three-dot actions */
+.supplier-directory .table-responsive { overflow: visible; }
+.supplier-actions-cell { white-space: nowrap; width: 95px; }
+.supplier-actions { display: flex; align-items: center; gap: 12px; }
+.supplier-icon-button {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 44px; border: 0; border-radius: 7px;
+    background: transparent; color: #164a85; cursor: pointer;
+}
+.supplier-icon-button:hover, .supplier-icon-button:focus-visible {
+    background: #edf4ff; color: #0b3b73;
+}
+.supplier-directory .dropdown-menu {
+    border: 1px solid #d3e4fb; border-radius: 10px;
+    min-width: 190px; padding: 6px; z-index: 1050;
+}
+.supplier-directory .dropdown-item {
+    border-radius: 6px; padding: 10px 12px; font-size: 14px;
+}
+.supplier-directory .dropdown-item:hover { background: #edf4ff; }
+@media (max-width: 767px) {
+    .supplier-directory .table-responsive { overflow-x: auto; }
+}

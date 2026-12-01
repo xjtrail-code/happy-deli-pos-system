@@ -1,0 +1,77 @@
+/* ==============================================================
+   HAPPY DELI JUNCO — SETTINGS PAGE
+   ============================================================== */
+.settings-page { color:#102c4d; }
+.settings-topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; margin-bottom:27px; }
+.settings-title-wrap { display:flex; align-items:center; gap:20px; }
+.settings-title-icon { font-size:44px; color:#2169d5; line-height:1; }
+.settings-title { font-size:34px; font-weight:800; line-height:1.15; margin:0 0 5px; }
+.settings-subtitle { color:#344256; margin:0; font-size:15px; }
+.settings-back { padding:11px 19px; border-radius:7px; font-weight:500; }
+.settings-panel { background:#fff; border:1px solid #dce8f9; border-radius:12px; padding:18px; box-shadow:0 4px 16px rgba(16,45,82,.035); }
+.settings-panel-heading { display:flex; align-items:flex-start; gap:19px; min-height:70px; padding:3px 2px 16px; }
+.settings-heading-icon { flex:0 0 40px; font-size:34px; color:#1c68d9; line-height:1.15; text-align:center; }
+.settings-heading-copy { flex:1; min-width:0; }
+.settings-heading-copy h2 { font-size:21px; font-weight:750; margin:0 0 4px; color:#102c4d; }
+.settings-heading-copy p { font-size:14px; color:#64748b; margin:0; line-height:1.35; }
+.settings-outline-action { white-space:nowrap; font-size:13px; padding:9px 13px; }
+.settings-outline-action:disabled { opacity:.58; }
+.settings-panel-inner { background:#f4f7fc; border-radius:10px; padding:14px 20px; }
+.settings-info-row { display:grid; grid-template-columns:minmax(125px, 42%) 1fr; align-items:center; gap:14px; padding:12px 0; font-size:14px; }
+.settings-info-row strong { font-weight:700; color:#122b4b; }
+.settings-info-row span { overflow-wrap:anywhere; }
+.settings-pill { display:inline-flex; width:max-content; align-items:center; border-radius:9px; padding:5px 11px; font-size:13px; font-weight:600; }
+.settings-pill-blue { background:#deebff; color:#1260c4; border:1px solid #c3dcff; }
+.settings-pill-green { background:#d8f4e9; color:#137c5b; }
+.settings-pill-muted { background:#e9eef5; color:#53657c; }
+.settings-security-row { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#f4f7fc; border-radius:9px; padding:19px 18px; margin:0 0 14px; font-size:14px; }
+.settings-security-row strong { font-weight:700; }
+.settings-password-mask { display:inline-block; margin-left:24px; letter-spacing:2px; font-size:17px; }
+.settings-security-2fa { margin-bottom:0; align-items:center; }
+.settings-security-2fa p { margin:4px 0 9px; font-size:13px; color:#64748b; }
+.settings-preferences { background:#f4f7fc; border-radius:9px; padding:12px; }
+.settings-preference-row { display:flex; align-items:center; justify-content:space-between; gap:18px; min-height:55px; padding:5px 4px; font-size:14px; }
+.settings-preference-row label { flex:1; margin:0; }
+.settings-preference-row strong { font-weight:700; }
+.settings-preference-row small { display:block; font-size:12px; color:#64748b; margin-top:2px; }
+.settings-preference-row .form-select { width:46%; max-width:230px; min-height:40px; background-color:#fff; }
+.settings-preference-row .form-select:disabled { background-color:#fff; opacity:.82; }
+.settings-switch { width:2.65em!important; height:1.45em!important; cursor:pointer; }
+.settings-save { min-height:41px; font-weight:600; margin-top:7px; background:#1c6de9; border-color:#1c6de9; }
+.settings-browser-note { display:block; color:#64748b; margin:9px 4px 0; }
+.settings-system-grid { background:#f4f7fc; border-radius:9px; padding:10px 20px; display:grid; grid-template-columns:1fr 1fr; column-gap:38px; }
+.settings-system-grid .settings-info-row { grid-template-columns:minmax(110px, 40%) 1fr; }
+body.settings-compact .table > :not(caption) > * > * { padding-top:.4rem; padding-bottom:.4rem; }
+body.settings-reduce-motion *, body.settings-reduce-motion *::before, body.settings-reduce-motion *::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+@media(max-width:767px) {
+  .settings-title { font-size:28px; }
+  .settings-title-icon { font-size:34px; }
+  .settings-panel { padding:15px; }
+  .settings-panel-heading { flex-wrap:wrap; gap:10px; }
+  .settings-heading-copy h2 { font-size:19px; }
+  .settings-outline-action { margin-left:0; }
+  .settings-system-grid { grid-template-columns:1fr; }
+  .settings-security-row { flex-wrap:wrap; }
+  .settings-info-row { grid-template-columns:minmax(105px, 43%) 1fr; }
+}
+
+
+
+/* Display Preferences */
+
+/* Show more rows in tables */
+
+/* Compact Tables */
+body.settings-compact .table > :not(caption) > * > * {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+}
+
+/* Reduce animations and transitions */
+body.settings-reduce-motion *,
+body.settings-reduce-motion *::before,
+body.settings-reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}

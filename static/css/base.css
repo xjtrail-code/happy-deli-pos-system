@@ -1,0 +1,500 @@
+/* ========================================================= */
+/* GENERAL                                                   */
+/* ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #f4f8fc;
+    color: #123e6b;
+}
+
+
+/* ========================================================= */
+/* TOP HEADER                                                */
+/* ========================================================= */
+
+.top-header {
+    height: 62px;
+    background-color: #123a60;
+    color: white;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+}
+
+
+/* ========================================================= */
+/* STORE LOGO                                                */
+/* ========================================================= */
+
+.store-logo {
+    width: 70px;
+    height: 70px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-left: 20px;
+    margin-right: 20px;
+
+    color: white;
+}
+
+.store-logo i {
+    font-size: 48px;
+}
+
+
+/* ========================================================= */
+/* STORE INFORMATION                                         */
+/* ========================================================= */
+
+.store-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.store-name {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.store-categories {
+    margin-top: 7px;
+
+    font-size: 16px;
+    font-weight: 500;
+
+    color: #ffffff;
+}
+
+.store-categories span {
+    margin-right: 6px;
+}
+
+.category-dot {
+    opacity: 0.8;
+}
+
+
+/* ========================================================= */
+/* DATE / TIME                                               */
+/* ========================================================= */
+
+.header-date-time {
+    text-align: right;
+
+    padding-right: 24px;
+
+    font-size: 14px;
+    line-height: 1.7;
+    color: white;
+}
+
+#current-date {
+    font-weight: 600;
+}
+
+#current-time {
+    font-weight: 500;
+}
+
+
+/* ========================================================= */
+/* HEADER DIVIDER                                            */
+/* ========================================================= */
+
+.header-divider {
+    height: 50px;
+    width: 0.3px;
+
+    background-color: rgba(255, 255, 255, 0.5);
+
+    margin-right: 24px;
+}
+
+
+/* ========================================================= */
+/* USER                                                      */
+/* ========================================================= */
+
+.header-user {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding-right: 22px;
+
+    color: white;
+}
+
+.header-user-icon {
+    font-size: 32px;
+}
+
+.user-name {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.user-chevron {
+    font-size: 15px;
+    margin-left: 6px;
+}
+
+.user-chevron-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+
+
+/* ========================================================= */
+/* PAGE WRAPPER                                              */
+/* ========================================================= */
+
+.page-wrapper {
+    display: flex;
+
+    min-height: 100vh;
+
+    padding-top: 92px;
+}
+
+
+/* ========================================================= */
+/* LEFT SIDEBAR                                              */
+/* ========================================================= */
+
+.sidebar {
+    width: 240px;
+
+    background-color: #123a60;
+
+    color: white;
+
+    position: fixed;
+
+    top: 62px;
+    bottom: 0;
+    left: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 999;
+}
+
+
+/* ========================================================= */
+/* SIDEBAR NAVIGATION                                        */
+/* ========================================================= */
+
+.sidebar-nav {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+
+/* ========================================================= */
+/* SIDEBAR LINKS                                             */
+/* ========================================================= */
+
+.sidebar-link {
+    flex: 1 1 0;          /* every link shares the available height equally */
+    min-height: 0;        /* allow shrinking below content size */
+    max-height: 64px;     /* never taller than your original design */
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 24px;
+
+    color: white;
+    text-decoration: none;
+
+    font-size: clamp(11px, 1.9vh, 16px);   /* text shrinks on short screens */
+    font-weight: 500;
+
+    transition: all 0.15s ease;
+}
+
+
+/* ========================================================= */
+/* SIDEBAR ICONS                                             */
+/* ========================================================= */
+
+.sidebar-icon {
+    width: 34px;
+    margin-right: 16px;
+
+    font-size: clamp(16px, 3.2vh, 27px);   /* icons shrink with the screen */
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+}
+
+
+/* ========================================================= */
+/* HOVER                                                     */
+/* ========================================================= */
+
+.sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+
+    color: white;
+}
+
+
+/* ========================================================= */
+/* ACTIVE TAB                                                */
+/* ========================================================= */
+
+.sidebar-link.active {
+    background-color: #087cf5;
+
+    color: white;
+}
+
+.sidebar-link.active:hover {
+    background-color: #087cf5;
+}
+
+
+/* ========================================================= */
+/* ONLINE STATUS                                             */
+/* ========================================================= */
+
+.sidebar-status {
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+
+    padding-left: 36px;
+
+    background-color: #f5f8fc;
+
+    color: #123e6b;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.online-dot {
+    width: 14px;
+    height: 14px;
+
+    border-radius: 50%;
+
+    background-color: #13b86b;
+
+    margin-right: 14px;
+}
+
+
+/* ========================================================= */
+/* MAIN CONTENT                                              */
+/* ========================================================= */
+
+.main-content {
+    margin-left: 240px;
+
+    width: calc(100% - 240px);
+
+    min-height: calc(100vh - 92px);
+
+    padding: 28px;
+
+    background-color: #f4f8fc;
+}
+
+
+/* ========================================================= */
+/* RESPONSIVE                                                */
+/* ========================================================= */
+
+@media (max-width: 992px) {
+
+    .store-name {
+        font-size: 24px;
+    }
+
+    .store-categories {
+        display: none;
+    }
+
+    .sidebar {
+        width: 210px;
+    }
+
+    .main-content {
+        margin-left: 210px;
+        width: calc(100% - 210px);
+    }
+
+    .sidebar-link {
+        padding: 0 18px;
+    }
+
+    .header-date-time {
+        display: none;
+    }
+
+    .header-divider {
+        display: none;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .store-logo {
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+    .store-logo i {
+        font-size: 36px;
+    }
+
+    .store-name {
+        font-size: 20px;
+    }
+
+    .user-name {
+        display: none;
+    }
+
+    .sidebar {
+        width: 75px;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .sidebar-link span {
+        display: none;
+    }
+
+    .sidebar-icon {
+        margin-right: 0;
+    }
+
+    .main-content {
+        margin-left: 75px;
+        width: calc(100% - 75px);
+        padding: 20px;
+    }
+
+    .sidebar-status {
+        justify-content: center;
+        padding-left: 0;
+    }
+
+    .sidebar-status span:last-child {
+        display: none;
+    }
+
+    .online-dot {
+        margin-right: 0;
+    }
+}
+
+
+/* ========================================================= */
+/* SIDEBAR TOGGLER + DROPDOWN SIDEBAR                        */
+/* ========================================================= */
+
+/* Toggler button (white icon for the dark header) */
+.sidebar-toggler {
+    --bs-navbar-toggler-padding-x: 0.6rem;
+    --bs-navbar-toggler-padding-y: 0.4rem;
+    --bs-navbar-toggler-border-radius: 8px;
+    --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+
+    padding: var(--bs-navbar-toggler-padding-y) var(--bs-navbar-toggler-padding-x);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: var(--bs-navbar-toggler-border-radius);
+    background: transparent;
+
+    margin-left: 20px;
+    margin-right: 6px;          /* space before the logo (logo adds its own 20px too) */
+    flex-shrink: 0;
+}
+
+.sidebar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+/* Aside becomes a zero-height anchor under the header */
+.sidebar {
+    width: 260px;
+    bottom: auto;
+    background: transparent;
+    pointer-events: none;
+}
+
+/* The nav is the visible dropdown panel */
+.sidebar-nav {
+    pointer-events: auto;
+    background-color: #123a60;
+    max-height: calc(100vh - 62px);
+    overflow-y: auto;
+    border-radius: 0 0 12px 0;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+.sidebar-nav.collapsing {
+    transition-duration: 0.25s;
+}
+
+/* Links need a real height now that the nav is auto-height */
+.sidebar-link {
+    flex: 0 0 auto;
+    height: 52px;
+    max-height: none;
+    justify-content: flex-start;
+    padding: 0 24px;
+}
+
+.sidebar-link span {
+    display: inline;            /* keep labels visible on small screens */
+}
+
+.sidebar-icon {
+    margin-right: 16px;
+}
+
+/* Content now uses the full width */
+.main-content {
+    margin-left: 0;
+    width: 100%;
+}
