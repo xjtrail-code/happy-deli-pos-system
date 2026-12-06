@@ -186,7 +186,10 @@ class TransactionItem(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     transactionId = db.Column(db.Integer, db.ForeignKey('transactions.transactionID'), nullable=False, index=True)
-    productId = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False, index=True)
+
+    productId = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=True, index=True)
+    manualName = db.Column(db.String(150), nullable=True)
+
     quantity = db.Column(db.Integer, nullable=False)
     unitPrice = db.Column(db.Numeric(10, 2), nullable=False)
     unitCost = db.Column(db.Numeric(10, 2), nullable=False)
@@ -198,7 +201,6 @@ class TransactionItem(db.Model):
         CheckConstraint('"unitCost" >= 0', name='check_unit_cost_positive'),
         CheckConstraint('"lineTotal" >= 0', name='check_line_total_positive'),
     )
-
 
 class Supplier(db.Model):
     __tablename__ = 'suppliers'
