@@ -11,7 +11,6 @@ class EmployeeManagementTests(test_auth.AuthenticationTests):
         other = app.test_client()
         with other.session_transaction() as session:
             session['user_id'] = employee_id
-            session['login_startup_token'] = app.config['LOGIN_STARTUP_TOKEN']
         route = f'/employees/{employee_id}/delete'
         self.assertEqual(self.client.get(route).status_code, 405)
         self.assertEqual(self.client.post(route).status_code, 400)

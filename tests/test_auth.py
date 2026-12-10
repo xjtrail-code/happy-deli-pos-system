@@ -86,23 +86,12 @@ class AuthenticationTests(unittest.TestCase):
         db.session.commit()
         self.assertEqual(self.client.get('/pos').location, '/')
 
-    def test_server_restart_requires_fresh_login(self):
-        self.login('cashier')
+    def test_login_uses_a_browser_session_cookie(self):
+        response = self.login('cashier')
+        cookie = response.headers['Set-Cookie']
+        self.assertNotIn('Expires=', cookie)
+        self.assertNotIn('Max-Age=', cookie)
         self.assertEqual(self.client.get('/pos').status_code, 200)
-        previous_token = app.config['LOGIN_STARTUP_TOKEN']
-        self.addCleanup(app.config.update, LOGIN_STARTUP_TOKEN=previous_token)
-        app.config['LOGIN_STARTUP_TOKEN'] = 'another-server-run'
-        self.assertEqual(self.client.get('/pos').location, '/')
-        with self.client.session_transaction() as session:
-            self.assertNotIn('user_id', session)
-        self.assertEqual(self.login('cashier').location, '/pos')
-        self.assertEqual(self.client.get('/pos').status_code, 200)
-
-    def test_sessions_from_before_startup_check_require_login(self):
-        user = db.session.scalar(db.select(User).where(User.username == 'cashier'))
-        with self.client.session_transaction() as session:
-            session['user_id'] = user.id
-        self.assertEqual(self.client.get('/pos').location, '/')
 
     def test_create_user_command(self):
         runner = app.test_cli_runner()
