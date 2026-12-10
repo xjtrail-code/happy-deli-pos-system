@@ -80,8 +80,6 @@ def register_security(app):
 
     @app.before_request
     def load_user_and_check_csrf():
-        if 'user_id' in session and session.get('login_startup_token') != current_app.config['LOGIN_STARTUP_TOKEN']:
-            session.clear()
         g.user = db.session.get(User, session['user_id']) if 'user_id' in session else None
         if g.user and not g.user.isActive:
             session.clear()

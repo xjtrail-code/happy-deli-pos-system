@@ -17,6 +17,8 @@ from models import (
     db,
 )
 from security import login_required
+from stock_alerts import track_stock_alert
+
 
 purchasing_bp = Blueprint('purchasing', __name__)
 
@@ -94,8 +96,10 @@ def purchase_receipts():
                 if stock is None:
                     stock = Inventory(productId=product.id, quantityOnHand=0, reorderThreshold=0, reorderQuantity=0)
                     db.session.add(stock)
+                old_qty = stock.quantityOnHand
                 stock.quantityOnHand += quantity
                 stock.lastUpdated = datetime.now()
+                track_stock_alert(product, stock, old_qty)
                 db.session.add(
                     InventoryAdjustment(
                         productId=product.id,

@@ -11,15 +11,6 @@ from security import login_required, password_fingerprint, password_reset_serial
 auth_bp = Blueprint('auth', __name__)
 
 
-@auth_bp.route('/test-db')
-def test_db():
-    try:
-        db.session.execute(db.text('SELECT 1'))
-        return 'Database connection successful!'
-    except Exception as exc:
-        return f'Database connection failed: {exc}'
-
-
 @auth_bp.route('/', methods=['GET', 'POST'])
 def home():
     if g.user:
@@ -31,8 +22,7 @@ def home():
         if user and user.isActive and user.check_password(request.form.get('password', '')):
             session.clear()
             session['user_id'] = user.id
-            session['login_startup_token'] = current_app.config['LOGIN_STARTUP_TOKEN']
-            session.permanent = True
+            session.permanent = False
             return redirect(url_for('dashboard.admin_dashboard' if user.role == 'admin' else 'pos.pos'))
         error = 'Invalid username or password.'
     return render_template('login.html', error=error), 401 if error else 200

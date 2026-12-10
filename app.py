@@ -1,4 +1,6 @@
-﻿from flask import Flask
+import os
+
+from flask import Flask
 
 from cli import register_cli
 from config import configure_app
@@ -15,16 +17,6 @@ register_blueprints(app)
 register_cli(app)
 
 
-@app.route('/test-db')
-def test_db():
-    try:
-        db.session.execute(db.text('SELECT 1'))
-        return 'Database connection successful!'
-    except Exception as exc:
-        return f'Database connection failed: {exc}'
-
-
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True)
+    debug_enabled = os.environ.get('FLASK_DEBUG', '0').strip().lower() in ('1', 'true', 'yes', 'on')
+    app.run(debug=debug_enabled)

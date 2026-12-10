@@ -6,6 +6,8 @@ from flask import Blueprint, abort, current_app, g, render_template, request
 
 from models import Inventory, Product, SupplierProduct, Transaction, TransactionItem, db
 from security import login_required
+from stock_alerts import notify_stock_alerts, track_stock_alert
+
 
 pos_bp = Blueprint('pos', __name__)
 
@@ -73,6 +75,7 @@ def complete_sale():
         subtotal = Decimal('0.00')
         tax_amount = Decimal('0.00')
         items = []
+        pending_alerts = []
 
         for barcode, quantity in quantities.items():
             product = db.session.scalar(
@@ -90,8 +93,10 @@ def complete_sale():
                 db.session.rollback()
                 return {'success': False, 'error': f'Not enough stock for {product.productName}.'}, 400
 
+            old_qty = stock.quantityOnHand
             stock.quantityOnHand -= quantity
             stock.lastUpdated = datetime.now()
+            pending_alerts.append(track_stock_alert(product, stock, old_qty))
 
             # Cost comes from the preferred supplier; 0.00 if none is set up yet.
             supplier_product = db.session.scalar(
@@ -127,8 +132,10 @@ def complete_sale():
         )
         db.session.add(transaction)
         db.session.commit()
+        notify_stock_alerts(pending_alerts)
 
-        return {'success': True, 'sale_id': transaction.transactionID, 'total': float(total)}
+        return {'success': True, 'sale_id': transaction.transactionID, 'total': float(total),
+            'alerts': [event for event in pending_alerts if event]}
 
     except (ValueError, TypeError, KeyError):
         db.session.rollback()

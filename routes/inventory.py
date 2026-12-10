@@ -6,6 +6,8 @@ from sqlalchemy.orm import contains_eager
 
 from models import Category, Inventory, InventoryAdjustment, Product, User, db
 from security import login_required
+from stock_alerts import notify_stock_alerts, track_stock_alert
+
 
 inventory_bp = Blueprint('inventory', __name__)
 
@@ -100,8 +102,10 @@ def receive_inventory_stock():
         inv = Inventory(productId=product.id, quantityOnHand=0, reorderThreshold=0, reorderQuantity=0)
         db.session.add(inv)
 
+    old_qty = inv.quantityOnHand
     inv.quantityOnHand += units
     inv.lastUpdated = datetime.now()
+    track_stock_alert(product, inv, old_qty)
 
     db.session.add(
         InventoryAdjustment(
@@ -234,12 +238,14 @@ def adjust_inventory():
             return back()
 
         parts = []
+        event = None
         if renamed:
             product.productName = new_name
             parts.append('name updated')
         if delta:
             inv.quantityOnHand = new_qty
             inv.lastUpdated = datetime.now()
+            event = track_stock_alert(product, inv, old_qty)
             db.session.add(
                 InventoryAdjustment(
                     productId=product.id,
@@ -252,6 +258,10 @@ def adjust_inventory():
             parts.append(f'quantity {old_qty:,} → {new_qty:,} ({kind})')
 
         db.session.commit()
+        notify_stock_alerts([event])
+        if event:
+            state = "OUT OF STOCK" if event["kind"] == "out" else "LOW STOCK"
+            flash(f'Alert: {event["name"]} is now {state} ({event["qty"]} left, reorder level {event["threshold"]}).', "warning")
         flash(f'{product.productName}: ' + ' and '.join(parts) + '.', 'success')
 
     except ValueError as exc:

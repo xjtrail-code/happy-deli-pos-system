@@ -182,6 +182,13 @@
         });
 
         const [startInput, endInput] = picker.inputs;
+        const coarsePointer = window.matchMedia('(pointer: coarse)');
+        if (coarsePointer.matches) {
+            [startInput, endInput].forEach(input => {
+                input.readOnly = true;
+                input.setAttribute('inputmode', 'none');
+            });
+        }
 
         const toISO = date => {
             const year = date.getFullYear();
@@ -297,7 +304,9 @@
             loadReport(window.location.pathname + window.location.search, false);
         });
 
-        periodToggle.addEventListener('shown.bs.dropdown', () => startInput.focus());
+        periodToggle.addEventListener('shown.bs.dropdown', () => {
+            if (!coarsePointer.matches) startInput.focus();
+        });
         updatePeriodLabel();
     });
 })();
