@@ -1,0 +1,173 @@
+/* ===== POS CHECKOUT PAGE ===== */
+.pos-page {
+        color: #142b49;
+    }
+
+    .pos-card {
+        border: 0;
+        border-radius: 14px;
+        box-shadow: 0 3px 16px rgba(20, 43, 73, 0.08);
+    }
+
+    .pos-card .card-header {
+        background: white;
+        border-bottom: 1px solid #e7edf4;
+        padding: 20px 24px;
+        border-radius: 14px 14px 0 0;
+    }
+
+    .pos-input {
+        min-height: 52px;
+        font-size: 16px;
+    }
+
+    .pos-btn {
+        min-height: 50px;
+        font-weight: 600;
+    }
+
+    .pos-primary {
+        background: #142b49;
+        border-color: #142b49;
+        color: white;
+    }
+
+    .pos-primary:hover {
+        background: #203e64;
+        border-color: #203e64;
+        color: white;
+    }
+
+    .pos-table th {
+        background: #f3f6fa;
+        color: #142b49;
+        font-size: 14px;
+        padding: 15px;
+        white-space: nowrap;
+    }
+
+    .pos-table td {
+        padding: 16px 15px;
+        vertical-align: middle;
+    }
+
+    .pos-total {
+        background: #142b49;
+        color: white;
+        border-radius: 12px;
+        padding: 22px;
+    }
+
+    .payment-choice {
+        min-height: 70px;
+        border: 2px solid #dce4ee;
+        background: white;
+        border-radius: 10px;
+        font-weight: 600;
+        color: #142b49;
+    }
+
+    .payment-choice.active {
+        background: #eaf2ff;
+        border-color: #142b49;
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 55px 15px;
+        color: #8290a2;
+    }
+
+    .empty-cart i {
+        font-size: 42px;
+    }
+
+    
+/* POS COLORS — MATCH INVENTORY & PRODUCT ENTRY */
+
+.pos-page {
+    color: #123e6b;
+}
+
+/* Cards */
+.pos-card {
+    background: #ffffff;
+    border: 1px solid #d3e4fb;
+    border-radius: 13px;
+    box-shadow: 0 8px 28px rgba(26, 75, 130, 0.06);
+}
+
+.pos-card .card-header {
+    background: linear-gradient(135deg, #f5f9ff, #ffffff);
+    border-bottom: 1px solid #e0ebf9;
+    color: #123e6b;
+}
+
+/* Product search */
+.pos-input {
+    border: 1px solid #cbdff8;
+    background: #fbfdff;
+    color: #123e6b;
+    border-radius: 8px;
+}
+
+.pos-input:focus {
+    border-color: #438cf4;
+    box-shadow: 0 0 0 3px rgba(67, 140, 244, 0.12);
+}
+
+/* Add Item button */
+.pos-primary {
+    background: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+.pos-primary:hover {
+    background: #0b5ed7;
+    border-color: #0a58ca;
+    color: white;
+}
+
+/* Transaction table */
+.pos-table th {
+    background: #f4f8fd;
+    color: #123e6b;
+    border-bottom: 1px solid #d7e6f8;
+}
+
+.pos-table td {
+    color: #123e6b;
+    border-bottom: 1px solid #e5eef9;
+}
+
+/* Order total */
+.pos-total {
+    background: #123a60;
+    color: white;
+}
+
+/* Cash and Card buttons */
+.payment-choice {
+    background: white;
+    color: #123e6b;
+    border: 2px solid #cbdff8;
+}
+
+.payment-choice.active {
+    background: #eaf2ff;
+    border-color: #0d6efd;
+    color: #123e6b;
+}
+
+/* Empty cart */
+.empty-cart {
+    color: #58769b;
+}
+
+/* Cash payment panel: formerly inline styling */
+.pos-cash-section {
+    display: none;
+    background: #f3f6fa;
+}
+

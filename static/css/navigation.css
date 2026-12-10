@@ -1,0 +1,70 @@
+/* ========================================================= */
+/* SIDEBAR TOGGLER + DROPDOWN SIDEBAR                        */
+/* ========================================================= */
+
+/* Toggler button (white icon for the dark header) */
+.sidebar-toggler {
+    --bs-navbar-toggler-padding-x: 0.6rem;
+    --bs-navbar-toggler-padding-y: 0.4rem;
+    --bs-navbar-toggler-border-radius: 8px;
+    --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+
+    padding: var(--bs-navbar-toggler-padding-y) var(--bs-navbar-toggler-padding-x);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: var(--bs-navbar-toggler-border-radius);
+    background: transparent;
+
+    margin-left: 20px;
+    margin-right: 6px;          /* space before the logo (logo adds its own 20px too) */
+    flex-shrink: 0;
+}
+
+.sidebar-toggler:focus {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+/* Aside becomes a zero-height anchor under the header */
+.sidebar {
+    width: 260px;
+    bottom: auto;
+    background: transparent;
+    pointer-events: none;
+}
+
+/* The nav is the visible dropdown panel */
+.sidebar-nav {
+    pointer-events: auto;
+    background-color: #123a60;
+    max-height: calc(100vh - 62px);
+    overflow-y: auto;
+    border-radius: 0 0 12px 0;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+.sidebar-nav.collapsing {
+    transition-duration: 0.25s;
+}
+
+/* Links need a real height now that the nav is auto-height */
+.sidebar-link {
+    flex: 0 0 auto;
+    height: 52px;
+    max-height: none;
+    justify-content: flex-start;
+    padding: 0 24px;
+}
+
+.sidebar-link span {
+    display: inline;            /* keep labels visible on small screens */
+}
+
+.sidebar-icon {
+    margin-right: 16px;
+}
+
+/* Content now uses the full width */
+.main-content {
+    margin-left: 0;
+    width: 100%;
+}
+

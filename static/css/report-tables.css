@@ -1,0 +1,17 @@
+/* ============================================================
+   REPORTS & ANALYTICS PAGE
+   ============================================================ */
+
+.reports-page .reports-all-transactions-badge {
+    background-color: #142b49;
+}
+
+.reports-page .reports-chart-container {
+    height: 300px;
+    position: relative;
+}
+
+.reports-page .reports-info-panel {
+    background-color: #f3f6fa;
+}
+

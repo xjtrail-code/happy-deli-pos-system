@@ -1,203 +1,100 @@
-# happy-deli-pos-system
-Web-based POS and inventory management system for Happy’s Deli Junco.
+﻿# Happy's Deli Junco POS and Inventory System
 
-# Happy's Deli Junco — Retail POS & Inventory Optimization System
+## Project Description
 
-A web-based Point-of-Sale (POS) and inventory management system being developed for Happy's Deli Junco as part of CSC 400 — Computer Science Project Seminar at Southern Connecticut State University.
+Happy's Deli Junco is a tablet-friendly point-of-sale and inventory application for the store counter. Cashiers look up products by barcode, calculate sales tax, and record cash or card sales. Completing a sale updates stock automatically and saves a customer receipt.
 
-## Project Status
+Administrators can manage products and categories, receive or adjust stock, import and export inventory as CSV, and review adjustment history. They can also manage supplier pricing and reorder recommendations, record purchases and receive the delivered stock, review sales and estimated margins, and grant employees access to specific features. The app supports stock alerts and password reset emails through SMTP.
 
-🚧 Currently Under Development — Fall 2026
+The team built the application for Happy's Deli Junco and client sponsor Robert Perez as part of CSC 400, Computer Science Project Seminar, at Southern Connecticut State University in Fall 2026.
 
-The project is currently in the early development phase. Requirements, designs, and features may be updated throughout development based on client feedback and testing.
+## Screenshots
 
-## Project Overview
+### Admin Dashboard
 
-Happy's Deli Junco currently manages many parts of its sales and inventory process manually. With over 2,000 products and approximately 150–200 transactions per day, manually tracking inventory, product prices, sales, and profitability can become difficult.
+![Admin dashboard in dark mode showing sales totals, stock alerts, and payment charts](docs/screenshots/admin-dashboard.png)
 
-The goal of this project is to create an affordable and easy-to-use POS system that connects sales, inventory, and business reporting in one application.
+### Inventory
 
-The system is primarily designed to run on an Android tablet at the store counter.
+![Inventory screen in dark mode with stock summaries, product filters, and CSV controls](docs/screenshots/inventory.png)
 
-## Problem
+### Checkout
 
-The store currently lacks a centralized system for:
+![Checkout screen in dark mode with barcode entry, the current cart, and cash and card options](docs/screenshots/checkout.png)
 
-- Tracking inventory automatically
-- Recording sales
-- Monitoring product profitability
-- Identifying low-stock products
-- Managing employee access
-- Tracking suppliers
-- Generating profit and loss reports
+## Team Members
 
-Manual calculations can also slow down transactions and make it difficult to determine whether missing inventory was sold, damaged, lost, or stolen.
+| Team member | Contributions |
+| --- | --- |
+| Ean Watts | Backend development and testing, including authentication test coverage and the reorder recommendation workflow. |
+| Jeremiah Trail | Frontend and UI/UX development, including checkout, the dashboard, and settings. |
+| Dheylin Antigua | Database development and project leadership, including inventory queries, stock adjustments, and stock alerts. |
 
-## Proposed Solution
+## Technologies Used
 
-The Retail POS & Inventory Optimization System will provide a tablet-friendly web application that allows employees to process transactions while automatically updating inventory.
+| Area | Technologies |
+| --- | --- |
+| Backend | Python 3.13, Flask, Jinja, and pandas for CSV processing |
+| Frontend | HTML, CSS, JavaScript, Bootstrap 5, and Chart.js |
+| Data | PostgreSQL, Flask-SQLAlchemy, and Psycopg |
+| Testing | Python unittest and in-memory SQLite |
+| Deployment | Docker, Gunicorn, and optional Google Cloud SQL connectivity |
 
-The store owner will have access to additional management tools for monitoring sales, inventory, profit margins, employees, and suppliers.
+Flask starts in `app.py`. Request handlers and supporting services live in [pos_views/](pos_views/), database models in [models/](models/), and the interface in [templates/](templates/) and [static/](static/).
 
-## Core Features
+## Installation Instructions
 
-### Point-of-Sale
-- Barcode scanning
-- Product search
-- Automatic tax calculation
-- Cash and card transaction recording
-- Transaction correction/voiding
-- Automatic inventory updates after sales
+Install Git and Python 3.13. Set up a running PostgreSQL server and create an empty database for the app. The database account needs permission to create tables in the target schema.
 
-### Inventory Management
-- Real-time inventory tracking
-- Product creation and editing
-- Low-stock alerts
-- Manual inventory adjustments
-- CSV product import
-- Barcode-based product entry
+Run these commands in PowerShell:
 
-### Reporting & Analytics
-- Profit and loss reports
-- Sales summaries
-- Product performance
-- Profit margin tracking
-- Dashboard analytics
+```powershell
+git clone https://github.com/xjtrail-code/happy-deli-pos-system.git
+cd happy-deli-pos-system
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-### User Management
-- Admin and Cashier accounts
-- Role-based permissions
-- Employee account management
-- Restricted access to financial and administrative information
+Create a `.env` file in the project root and set your PostgreSQL connection URL. Replace the example username, password, and database name with your local values. URL-encode reserved characters in the credentials.
 
-### Supplier Management
-- Supplier contact information
-- Supplier pricing
-- Reorder schedules
-- Product/supplier relationships
+```dotenv
+DATABASE_URL=postgresql+psycopg://pos_user:your_password@localhost:5432/happy_deli
+```
 
-## User Roles
+Local startup generates a persistent key in `instance/secret_key` if `SECRET_KEY` is unset. Initialize the database and create your first administrator. The account command prompts for a password of at least 12 characters.
 
-### Admin
-The store owner/administrator will have access to management features including:
+```powershell
+.\.venv\Scripts\python.exe -m flask --app app init-db
+.\.venv\Scripts\python.exe -m flask --app app create-user owner --role admin
+```
 
-- Dashboard
-- Inventory management
-- Profit & loss reports
-- Sales analytics
-- Employee management
-- Supplier management
-- System settings
+## Running the Application
 
-### Cashier
-Cashiers will primarily have access to:
+```powershell
+.\.venv\Scripts\python.exe -m flask --app app run
+```
 
-- POS checkout
-- Product price lookup
-- Stock level lookup
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) and sign in with the account you created. Administrators land on the dashboard. Use **Employee Management** to replace the administrator's placeholder email and create cashier accounts. Cashiers land on **Checkout** and see sidebar links for the areas they have permission to use.
 
-Administrative and sensitive financial information will be restricted.
+To enable email delivery, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, and `SMTP_FROM`. Set `SMTP_SSL=1` if your provider requires implicit TLS and set `APP_BASE_URL` to the address employees can open. Password reset requires a real email address on an active account. Stock alerts go to active administrators with real email addresses by default. Set `LOW_STOCK_ALERT_EMAILS` to a comma-separated list to specify the recipients.
 
-## Technology Stack
+Run the test suite with:
 
-### Frontend
-- HTML
-- CSS
-- JavaScript
-- Bootstrap 5
-- Chart.js
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
-### Backend
-- Python
-- Flask
+## Deployment
 
-### Database
-- PostgreSQL
-- SQLAlchemy ORM
+The [Dockerfile](Dockerfile) runs Gunicorn with `app:app` and binds to the platform-provided `PORT`, which defaults to `8080`. Build the image from the project root:
 
-### Deployment
-Planned deployment technologies include:
+```powershell
+docker build -t happy-deli-pos .
+```
 
-- Render or Railway
-- Fully Kiosk Browser
-- Android tablet
+Deploy the image to a container host and set production configuration through the host or its secret manager. Use a stable `SECRET_KEY` shared by all instances and workers, set `SESSION_COOKIE_SECURE=1` for HTTPS, and set `APP_BASE_URL` to the HTTPS service address if email is configured.
 
-> Deployment and hosting choices are subject to change during development.
+- **PostgreSQL over TCP** — Set `DATABASE_URL` to the PostgreSQL connection URL reachable from the container.
+- **Google Cloud SQL over a Unix socket** — Attach the Cloud SQL instance to the runtime and set `INSTANCE_CONNECTION_NAME`, `DB_USER`, `DB_PASS`, and `DB_NAME`. The app connects through `/cloudsql` by default and uses the `junco` schema. Create that schema and grant the application account access before initializing the database. Set `DB_SOCKET_DIR` if the runtime mounts the socket elsewhere.
 
-## System Architecture
-
-The application will follow a web-based architecture:
-
-User → Web Frontend → Flask Backend/API → PostgreSQL Database
-
-The Flask backend will handle authentication, authorization, business logic, input validation, and communication with the database.
-
-## Development Roadmap
-
-### Phase 1 — Foundation (Weeks 1–3)
-- Create GitHub repository and project structure
-- Finalize project scope and database schema
-- Define authentication and permissions
-- Develop UI wireframes
-- Initialize Flask project
-- Test barcode scanner and kiosk compatibility
-
-### Phase 2 — Core Development (Weeks 4–7)
-- Build Admin/Cashier authentication
-- Implement product data models
-- Add barcode and CSV product entry
-- Build POS transaction interface
-- Connect transactions to inventory
-
-### Phase 3 — Feature Completion (Weeks 8–11)
-- Add low-stock alerts
-- Build profit & loss reporting
-- Add sales analytics
-- Implement supplier management
-- Add dashboard charts
-
-### Phase 4 — Polish & Delivery (Weeks 12–16)
-- Complete UI improvements
-- Perform end-to-end testing
-- Test role permissions
-- Deploy application
-- Verify Android kiosk functionality
-- Complete documentation
-- Conduct final client review
-
-## Future Enhancements
-
-Features that may be implemented after the core system include:
-
-- AI demand forecasting
-- Reorder recommendations
-- OCR receipt scanning
-- Inventory shrinkage/anomaly detection
-- Support for additional store locations
-
-## Team
-
-| Team Member | Role |
-|-------------|------|
-| Ean Watts | Backend & Testing |
-| Jeremiah Trail | Frontend & UX/UI |
-| Dheylin Antigua | Database & Project Lead |
-
-## Client
-
-**Happy's Deli Junco**
-
-Client Sponsor: Robert Perez  
-Role: Owner / Store Administrator
-
-## Course
-
-CSC 400 — Computer Science Project Seminar  
-Southern Connecticut State University  
-Fall 2026
-
----
-
-### Current Development Status
-
-This README will be updated throughout development as features are implemented, tested, modified, or removed.
+For a fresh deployment, run `flask --app app init-db` with the same database configuration before serving traffic. Use `flask --app app create-user owner --role admin` if the database needs its first administrator. For an existing PostgreSQL installation whose reorder recommendations still require a supplier and an estimated unit cost, apply the [SQL migration](migrations/allow_recommendations_without_suppliers.sql) in the application's schema. The initialization command creates missing tables. The migration updates the existing columns.

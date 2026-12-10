@@ -1,0 +1,193 @@
+<!-- EDIT PROFILE MODAL -->
+<div class="modal fade" id="editProfileModal" tabindex="-1"
+     aria-labelledby="editProfileModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <form method="POST" action="{{ url_for('update_profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+          <button type="button" class="btn-close"
+                  data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="profileFirstName">First Name</label>
+            <input type="text" class="form-control" id="profileFirstName"
+                   name="firstName" maxlength="50" required
+                   value="{{ g.user.firstName }}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="profileLastName">Last Name</label>
+            <input type="text" class="form-control" id="profileLastName"
+                   name="lastName" maxlength="50" required
+                   value="{{ g.user.lastName }}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="profileUsername">Username</label>
+            <input type="text" class="form-control" id="profileUsername"
+                   name="username" maxlength="50" required
+                   value="{{ g.user.username }}">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="profileEmail">Email Address</label>
+            <input type="email" class="form-control" id="profileEmail"
+                   name="email" maxlength="100" required
+                   value="{{ g.user.email }}">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary"
+                  data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-floppy me-2"></i>Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT BUSINESS INFORMATION MODAL -->
+<div class="modal fade" id="editBusinessModal" tabindex="-1"
+     aria-labelledby="editBusinessModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="{{ url_for('update_business_info') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="editBusinessModalLabel">
+            Edit Business Information
+          </h5>
+          <button type="button" class="btn-close"
+                  data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="businessStoreName" class="form-label">Store Name</label>
+            <input type="text" class="form-control" id="businessStoreName"
+                   name="storeName" maxlength="150" required
+                   value="{{ business_info.storeName if business_info else 'Happy Deli Junco' }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="businessAddress" class="form-label">Address</label>
+            <input type="text" class="form-control" id="businessAddress"
+                   name="address" maxlength="255"
+                   value="{{ business_info.address or '' if business_info else '' }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="businessPhone" class="form-label">Phone Number</label>
+            <input type="tel" class="form-control" id="businessPhone"
+                   name="phone" maxlength="30"
+                   value="{{ business_info.phone or '' if business_info else '' }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="businessEmail" class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="businessEmail"
+                   name="email" maxlength="100"
+                   value="{{ business_info.email or '' if business_info else '' }}">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary"
+                  data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-floppy me-2"></i>Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- CHANGE PASSWORD MODAL -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1"
+     aria-labelledby="changePasswordModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <form method="POST" action="{{ url_for('change_password') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="changePasswordModalLabel">
+            Change Password
+          </h5>
+          <button type="button" class="btn-close"
+                  data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+
+          <div class="mb-3">
+            <label for="currentPassword" class="form-label">
+              Current Password
+            </label>
+            <input type="password" class="form-control"
+                   id="currentPassword"
+                   name="currentPassword"
+                   autocomplete="current-password"
+                   required>
+          </div>
+
+          <div class="mb-3">
+            <label for="newPassword" class="form-label">
+              New Password
+            </label>
+            <input type="password" class="form-control"
+                   id="newPassword"
+                   name="newPassword"
+                   autocomplete="new-password"
+                   minlength="12"
+                   required>
+            <small class="text-muted">
+              Password must be at least 12 characters.
+            </small>
+          </div>
+
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label">
+              Confirm New Password
+            </label>
+            <input type="password" class="form-control"
+                   id="confirmPassword"
+                   name="confirmPassword"
+                   autocomplete="new-password"
+                   minlength="12"
+                   required>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary"
+                  data-bs-dismiss="modal">
+            Cancel
+          </button>
+
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-floppy me-2"></i>Save Password
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+

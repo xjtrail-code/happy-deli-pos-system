@@ -1,0 +1,263 @@
+/* ========================================================= */
+/* PAGE WRAPPER                                              */
+/* ========================================================= */
+
+.page-wrapper {
+    display: flex;
+
+    min-height: 100vh;
+
+    padding-top: 92px;
+}
+
+
+/* ========================================================= */
+/* LEFT SIDEBAR                                              */
+/* ========================================================= */
+
+.sidebar {
+    width: 240px;
+
+    background-color: #123a60;
+
+    color: white;
+
+    position: fixed;
+
+    top: 62px;
+    bottom: 0;
+    left: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 999;
+}
+
+
+/* ========================================================= */
+/* SIDEBAR NAVIGATION                                        */
+/* ========================================================= */
+
+.sidebar-nav {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+
+/* ========================================================= */
+/* SIDEBAR LINKS                                             */
+/* ========================================================= */
+
+.sidebar-link {
+    flex: 1 1 0;          /* every link shares the available height equally */
+    min-height: 0;        /* allow shrinking below content size */
+    max-height: 64px;     /* never taller than your original design */
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 24px;
+
+    color: white;
+    text-decoration: none;
+
+    font-size: clamp(11px, 1.9vh, 16px);   /* text shrinks on short screens */
+    font-weight: 500;
+
+    transition: all 0.15s ease;
+}
+
+
+/* ========================================================= */
+/* SIDEBAR ICONS                                             */
+/* ========================================================= */
+
+.sidebar-icon {
+    width: 34px;
+    margin-right: 16px;
+
+    font-size: clamp(16px, 3.2vh, 27px);   /* icons shrink with the screen */
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+}
+
+
+/* ========================================================= */
+/* HOVER                                                     */
+/* ========================================================= */
+
+.sidebar-link:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+
+    color: white;
+}
+
+
+/* ========================================================= */
+/* ACTIVE TAB                                                */
+/* ========================================================= */
+
+.sidebar-link.active {
+    background-color: #087cf5;
+
+    color: white;
+}
+
+.sidebar-link.active:hover {
+    background-color: #087cf5;
+}
+
+
+/* ========================================================= */
+/* ONLINE STATUS                                             */
+/* ========================================================= */
+
+.sidebar-status {
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+
+    padding-left: 36px;
+
+    background-color: #f5f8fc;
+
+    color: #123e6b;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.online-dot {
+    width: 14px;
+    height: 14px;
+
+    border-radius: 50%;
+
+    background-color: #13b86b;
+
+    margin-right: 14px;
+}
+
+
+/* ========================================================= */
+/* MAIN CONTENT                                              */
+/* ========================================================= */
+
+.main-content {
+    margin-left: 240px;
+
+    width: calc(100% - 240px);
+
+    min-height: calc(100vh - 92px);
+
+    padding: 28px;
+
+    background-color: #f4f8fc;
+}
+
+
+/* ========================================================= */
+/* RESPONSIVE                                                */
+/* ========================================================= */
+
+@media (max-width: 992px) {
+
+    .store-name {
+        font-size: 24px;
+    }
+
+    .store-categories {
+        display: none;
+    }
+
+    .sidebar {
+        width: 210px;
+    }
+
+    .main-content {
+        margin-left: 210px;
+        width: calc(100% - 210px);
+    }
+
+    .sidebar-link {
+        padding: 0 18px;
+    }
+
+    .header-date-time {
+        display: none;
+    }
+
+    .header-divider {
+        display: none;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .store-logo {
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+    .store-logo i {
+        font-size: 36px;
+    }
+
+    .store-name {
+        font-size: 20px;
+    }
+
+    .user-name {
+        display: none;
+    }
+
+    .sidebar {
+        width: 75px;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .sidebar-link span {
+        display: none;
+    }
+
+    .sidebar-icon {
+        margin-right: 0;
+    }
+
+    .main-content {
+        margin-left: 75px;
+        width: calc(100% - 75px);
+        padding: 20px;
+    }
+
+    .sidebar-status {
+        justify-content: center;
+        padding-left: 0;
+    }
+
+    .sidebar-status span:last-child {
+        display: none;
+    }
+
+    .online-dot {
+        margin-right: 0;
+    }
+}
+

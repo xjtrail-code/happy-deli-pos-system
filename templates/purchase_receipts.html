@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block title %}Supplier Receipts | Happy Deli Junco{% endblock %}
 {% block content %}
 <div class="container-fluid py-4">
@@ -24,13 +24,4 @@
 <nav aria-label="Supplier receipt pages">{% if page.has_prev %}<a href="{{ url_for('purchase_receipts', page=page.prev_num) }}">Previous</a>{% endif %} Page {{ page.page }} of {{ page.pages or 1 }} {% if page.has_next %}<a href="{{ url_for('purchase_receipts', page=page.next_num) }}">Next</a>{% endif %}</nav>
 </div>
 {% endblock %}
-{% block scripts %}<script>
-const addLine = document.getElementById('add-line');
-if (addLine) addLine.addEventListener('click', () => {
-  const lines = document.getElementById('receipt-lines');
-  if (lines.children.length >= 100) return;
-  const row = lines.firstElementChild.cloneNode(true);
-  row.querySelectorAll('input').forEach(input => input.value = '');
-  lines.appendChild(row);
-});
-</script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/purchase_receipts.js') }}"></script>{% endblock %}
