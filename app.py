@@ -1202,22 +1202,16 @@ def complete_sale():
             }, 400
 
         quantities = {}
-        manual_items = []
 
         for item in cart:
-            quantity = item['quantity']
+            barcode = str(item['barcode'])
+            quantity = int(item['quantity'])
 
-            if type(quantity) is not int or quantity <= 0:
+            if quantity <= 0:
                 return {
                     'success': False,
                     'error': 'Invalid quantity.'
                 }, 400
-
-            if item.get('manual') is True:
-                manual_items.append(item)
-                continue
-
-            barcode = str(item['barcode'])
 
             quantities[barcode] = (
                 quantities.get(barcode, 0) + quantity
@@ -1280,59 +1274,6 @@ def complete_sale():
                 quantity=quantity,
                 unitPrice=product.sellingPrice,
                 unitCost=unit_cost,
-                lineTotal=line_total
-            ))
-
-        # PROCESS MANUAL PRODUCTS
-        for item in manual_items:
-            name = item.get('name', '')
-            quantity = item['quantity']
-
-            try:
-                price = Decimal(str(item.get('price')))
-            except InvalidOperation:
-                price = Decimal('0')
-
-            if (
-                not isinstance(name, str)
-                or not name.strip()
-                or len(name.strip()) > 150
-                or not price.is_finite()
-                or price <= 0
-                or price > Decimal('99999999.99')
-                or quantity > 1000000
-            ):
-                db.session.rollback()
-                return {
-                    'success': False,
-                    'error': 'Invalid manual product details.'
-                }, 400
-
-            price = price.quantize(
-                cents, rounding=ROUND_HALF_UP
-            )
-
-            line_total = price * quantity
-
-            if price <= 0 or line_total > Decimal('99999999.99'):
-                db.session.rollback()
-                return {
-                    'success': False,
-                    'error': 'Invalid manual product amount.'
-                }, 400
-
-            subtotal += line_total
-
-            tax_amount += (
-                line_total * Decimal('0.0635')
-            ).quantize(cents, rounding=ROUND_HALF_UP)
-
-            items.append(TransactionItem(
-                productId=None,
-                manualName=name.strip(),
-                quantity=quantity,
-                unitPrice=price,
-                unitCost=Decimal('0.00'),
                 lineTotal=line_total
             ))
 
@@ -1461,10 +1402,7 @@ def reports():
                 if product and product.category
                 else 'Uncategorized'
             )
-            product_name = (
-                product.productName if product
-                else item.manualName or 'Unknown product'
-            )
+            product_name = product.productName if product else 'Unknown product'
 
             category_totals[category_name]['sales'] += line_sales
             category_totals[category_name]['cost'] += line_cost
