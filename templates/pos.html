@@ -248,6 +248,9 @@ let paymentMethod = null;
 const taxRate = 0.0635;
 const $ = id => document.getElementById(id);
 
+const esc = s => String(s).replace(/[&<>"']/g, c => (
+    {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
 function showAlert(message, type = "danger") {
     const alertBox = $("posAlert");
     alertBox.className = "alert alert-" + type;
@@ -521,7 +524,15 @@ $("completeSaleButton").addEventListener("click", function () {
     .then(data => {
         if (data.success) {
             resetTransaction();
-            showAlert("Sale completed successfully!", "success");
+            let msg = "Sale completed successfully!";
+            const alerts = data.alerts || [];
+            if (alerts.length) {
+                msg += "<br>" + alerts.map(a =>
+                    (a.kind === "out" ? "Out of stock: " : "Low stock: ") +
+                    esc(a.name) + " (" + a.qty + " left)"
+                ).join("<br>");
+            }
+            showAlert(msg, alerts.length ? "warning" : "success");
         } else {
             showAlert(data.error || "Unable to complete sale.");
         }
