@@ -9,7 +9,7 @@ import ssl
 from email.message import EmailMessage
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from pathlib import Path
-
+import threading
 from datetime import datetime
 from decimal import Decimal, InvalidOperation   
 
@@ -385,6 +385,110 @@ def forgot_password():
         return redirect(url_for('forgot_password'))
     return render_template('forgot_password.html')
 
+# ---------------------------------------------------------------------------
+# LOW-STOCK / OUT-OF-STOCK ALERTS
+# ---------------------------------------------------------------------------
+def send_email(recipients, subject, body):
+    message = EmailMessage()
+    message['Subject'] = subject
+    message['From'] = app.config['SMTP_FROM']
+    message['To'] = ', '.join(recipients)
+    message.set_content(body)
+    smtp_class = smtplib.SMTP_SSL if app.config['SMTP_SSL'] else smtplib.SMTP
+    options = {'timeout': 15}
+    if app.config['SMTP_SSL']:
+        options['context'] = ssl.create_default_context()
+    with smtp_class(app.config['SMTP_HOST'], app.config['SMTP_PORT'], **options) as smtp:
+        if not app.config['SMTP_SSL']:
+            smtp.starttls(context=ssl.create_default_context())
+        if app.config['SMTP_USERNAME']:
+            smtp.login(app.config['SMTP_USERNAME'], app.config['SMTP_PASSWORD'])
+        smtp.send_message(message)
+
+
+def track_stock_alert(product, stock, old_qty):
+    """Call right after changing stock.quantityOnHand and BEFORE commit.
+
+    Keeps the LowStockAlert table in sync (opens an alert when stock drops to
+    the reorder threshold, resolves it when stock recovers). Returns a dict
+    describing an email that should be sent, or None.
+    """
+    new_qty, threshold = stock.quantityOnHand, stock.reorderThreshold
+    active = db.session.scalar(db.select(LowStockAlert).where(
+        LowStockAlert.productId == product.id, LowStockAlert.status == 'active'))
+
+    if new_qty > threshold:                      # healthy (again)
+        if active:
+            active.status = 'resolved'
+            active.resolvedAt = datetime.now()
+        return None
+
+    went_out = new_qty == 0 and old_qty > 0
+    crossed = old_qty > threshold                # just dropped to/below the threshold
+
+    if active is None:
+        db.session.add(LowStockAlert(productId=product.id, quantityAtAlert=new_qty,
+                                     threshold=threshold, status='active'))
+    else:
+        active.quantityAtAlert = new_qty
+
+    if went_out or (crossed and active is None):
+        return {'id': product.id, 'name': product.productName, 'barcode': product.barcode,
+                'qty': new_qty, 'threshold': threshold,
+                'kind': 'out' if went_out else 'low'}
+    return None
+
+
+def get_alert_recipients():
+    override = os.environ.get('LOW_STOCK_ALERT_EMAILS', '')
+    if override.strip():
+        return [e.strip() for e in override.split(',') if e.strip()]
+    admins = db.session.scalars(db.select(User).where(
+        User.role == 'admin', User.isActive.is_(True))).all()
+    # Accounts made with the create-user command get a placeholder .invalid address
+    return [a.email for a in admins if a.email and not a.email.endswith('.invalid')]
+
+
+def notify_stock_alerts(events):
+    """Email the owner(s) about new alerts. Never raises: a mail problem must not break a sale."""
+    events = [e for e in events if e]
+    if not events:
+        return
+    try:
+        if not (app.config['SMTP_HOST'] and app.config['SMTP_FROM']):
+            app.logger.warning('Stock alert not emailed: SMTP is not configured.')
+            return
+        recipients = get_alert_recipients()
+        if not recipients:
+            app.logger.warning('Stock alert not emailed: no admin email address found.')
+            return
+
+        base = app.config['APP_BASE_URL']
+        lines = []
+        for e in events:
+            label = 'OUT OF STOCK' if e['kind'] == 'out' else 'LOW STOCK'
+            lines.append(f"{label}: {e['name']} (barcode {e['barcode']})\n"
+                         f"  On hand: {e['qty']}   Reorder level: {e['threshold']}")
+            if base:
+                lines.append(f"  Reorder: {base}{url_for('reorder_recommendation', product_id=e['id'])}")
+            lines.append('')
+
+        if len(events) == 1:
+            e = events[0]
+            subject = f"{'Out of stock' if e['kind'] == 'out' else 'Low stock'}: {e['name']}"
+        else:
+            subject = f'Stock alert: {len(events)} products need attention'
+        body = 'Happy Deli Junco inventory alert\n\n' + '\n'.join(lines)
+
+        def deliver():
+            try:
+                send_email(recipients, subject, body)
+            except (smtplib.SMTPException, OSError):
+                app.logger.error('Stock alert email delivery failed.')
+
+        threading.Thread(target=deliver, daemon=True).start()
+    except Exception:
+        app.logger.exception('Stock alert notification failed')
 
 @app.route('/reset-password/<token>', methods=['GET', 'POST'])
 def reset_password(token):
@@ -638,8 +742,10 @@ def receive_inventory_stock():
                         reorderThreshold=0, reorderQuantity=0)
         db.session.add(inv)
 
+    old_qty = inv.quantityOnHand
     inv.quantityOnHand += units
     inv.lastUpdated = datetime.now()
+    track_stock_alert(product, inv, old_qty)
 
     db.session.add(InventoryAdjustment(
         productId=product.id,
@@ -776,19 +882,27 @@ def adjust_inventory():
 
         # ---- Apply ----
         parts = []
+        event = None
         if renamed:
             product.productName = new_name
             parts.append('name updated')
         if delta:
             inv.quantityOnHand = new_qty
             inv.lastUpdated = datetime.now()
+            event = track_stock_alert(product, inv, old_qty)
             db.session.add(InventoryAdjustment(
                 productId=product.id, userId=g.user.id, quantityChanged=delta,
                 adjustmentType=kind, reason=reason or None))
             parts.append(f'quantity {old_qty:,} → {new_qty:,} ({kind})')
 
         db.session.commit()
-        flash(f'{product.productName}: ' + ' and '.join(parts) + '.', 'success')
+        notify_stock_alerts([event])
+
+        flash(f'{product.productName}: ' + ' and '.join(parts) + '.', 'success')   # your existing flash, unchanged
+
+        if event:
+            state = 'OUT OF STOCK' if event['kind'] == 'out' else 'LOW STOCK'
+            flash(f"Alert: {event['name']} is now {state} ({event['qty']} left, reorder level {event['threshold']}).", 'warning')
 
     except ValueError as exc:
         db.session.rollback()
@@ -1220,6 +1334,7 @@ def complete_sale():
         subtotal = Decimal('0.00')
         tax_amount = Decimal('0.00')
         items = []
+        pending_alerts = []
 
         for barcode, quantity in quantities.items():
             product = db.session.scalar(
@@ -1250,8 +1365,10 @@ def complete_sale():
                     'error': f'Not enough stock for {product.productName}.'
                 }, 400
 
+            old_qty = stock.quantityOnHand
             stock.quantityOnHand -= quantity
             stock.lastUpdated = datetime.now()
+            pending_alerts.append(track_stock_alert(product, stock, old_qty))
 
             # Cost comes from the preferred supplier; 0.00 if none is set up yet
             supplier_product = db.session.scalar(
@@ -1291,11 +1408,13 @@ def complete_sale():
 
         db.session.add(transaction)
         db.session.commit()
+        notify_stock_alerts(pending_alerts)
 
         return {
             'success': True,
             'sale_id': transaction.transactionID,
-            'total': float(total)
+            'total': float(total),
+            'alerts': [e for e in pending_alerts if e]
         }
 
     except (ValueError, TypeError, KeyError):
@@ -1829,8 +1948,10 @@ def purchase_receipts():
                 if stock is None:
                     stock = Inventory(productId=product.id, quantityOnHand=0, reorderThreshold=0, reorderQuantity=0)
                     db.session.add(stock)
+                old_qty = stock.quantityOnHand
                 stock.quantityOnHand += quantity
                 stock.lastUpdated = datetime.now()
+                track_stock_alert(product, stock, old_qty)
                 db.session.add(InventoryAdjustment(productId=product.id, userId=g.user.id,
                     quantityChanged=quantity, adjustmentType='addition', reason=f'Supplier receipt: {reference}'))
             db.session.commit()
